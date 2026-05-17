@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bazar - Маркетплейс с Авторизацией</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans antialiased overflow-x-hidden">
+
+    <nav class="bg-white shadow-sm border-b sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-6">
+                    <span class="text-2xl font-black text-indigo-600 tracking-wider cursor-pointer" onclick="filterCategory('all')">BAZAR</span>
+                    
+                    <div class="hidden lg:flex gap-4 text-sm font-medium text-gray-600">
+                        <button onclick="filterCategory('одежда')" class="hover:text-indigo-600 transition">Одежда</button>
+                        <button onclick="filterCategory('электроника')" class="hover:text-indigo-600 transition">Электроника</button>
+                        <button onclick="filterCategory('дом')" class="hover:text-indigo-600 transition">Дом и уют</button>
+                        <button onclick="filterCategory('крафт')" class="hover:text-indigo-600 transition">Крафт и Еда</button>
+                        <button onclick="filterCategory('авто')" class="hover:text-indigo-600 transition">Автотовары</button>
+                        <button onclick="filterCategory('спорт')" class="hover:text-indigo-600 transition">Спорт</button>
+                    </div>
+                </div>
+                
+                <div class="flex-1 max-w-xs mx-4 hidden sm:block">
+                    <div class="relative">
+                        <input type="text" id="search-input" oninput="searchProducts()" placeholder="Искать товары на Bazar..." class="w-full bg-gray-100 pl-4 pr-10 py-2 rounded-lg border border-transparent focus:outline-none focus:border-indigo-500 focus:bg-white transition text-sm">
+                        <i class="fa-solid fa-magnifying-glass absolute right-3 top-2.5 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button onclick="switchScreen('shop')" id="btn-shop" class="text-indigo-600 font-bold text-xs sm:text-sm px-1.5 py-1 border-b-2 border-indigo-600">Витрина</button>
+                    <button onclick="switchScreen('seller')" id="btn-seller" class="text-gray-500 hover:text-indigo-600 text-xs sm:text-sm font-medium px-1.5 py-1">Кабинет Селлера</button>
+                    
+                    <div id="auth-block">
+                        <button onclick="toggleAuthModal(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl transition flex items-center gap-2">
+                            <i class="fa-regular fa-user"></i> <span>Войти</span>
+                        </button>
+                    </div>
+
+                    <button onclick="toggleCart(true)" class="relative bg-gray-100 hover:bg-gray-200 p-2.5 rounded-xl transition">
+                        <i class="fa-solid fa-bag-shopping text-gray-700 text-base sm:text-lg"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-indigo-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main id="screen-shop" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 block">
+        <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 rounded-2xl p-6 sm:p-10 text-white flex flex-col justify-center mb-8 shadow-xl">
+            <h1 class="text-2xl sm:text-4xl font-black mb-2">Грандиозный выбор на BAZAR</h1>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-md">Создайте аккаунт, чтобы сохранять корзину и оформлять заказы в один клик.</p>
+        </div>
+
+        <div class="flex justify-between items-center mb-6">
+            <h2 id="catalog-title" class="text-xl font-bold text-gray-800">Рекомендации для вас</h2>
+            <span id="items-found" class="text-xs font-medium text-gray-400">Всего товаров: 24</span>
+        </div>
+        
+        <div id="products-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6"></div>
+    </main>
+
+    <main id="screen-seller" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 hidden">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">Панель продавца</h1>
+                <p class="text-sm text-gray-500">Модель работы: FBS</p>
+            </div>
+            <button onclick="openModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-lg flex items-center text-sm transition">
+                <i class="fa-solid fa-plus mr-2"></i> Добавить товар
+            </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold text-gray-400 uppercase">Продажи за сегодня</p>
+                <p class="text-2xl font-black text-gray-900 mt-1">1 450 000 сум</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border shadow-sm">
+                <p class="text-xs font-bold text-gray-400 uppercase">Доступно к выводу</p>
+                <p class="text-2xl font-black text-indigo-600 mt-1">4 890 000 сум</p>
+            </div>
+            <div class="bg-white p-6 rounded-xl border shadow-sm border-amber-200 bg-amber-50/20">
+                <p class="text-xs font-bold text-amber-800 uppercase">Ожидают сборки</p>
+                <p class="text-2xl font-black text-amber-600 mt-1">3 заказа</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="auth-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl relative">
+            <button onclick="toggleAuthModal(false)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+            
+            <div class="text-center mb-6">
+                <h3 id="auth-title" class="text-xl font-black text-gray-900">Вход в систему</h3>
+                <p id="auth-subtitle" class="text-xs text-gray-400 mt-1">Добро пожаловать обратно на BAZAR</p>
+            </div>
+
+            <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Имя или Email</label>
+                    <input type="text" id="auth-username" required placeholder="Например, Сардор" class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none transition bg-gray-50 focus:bg-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Пароль</label>
+                    <input type="password" required placeholder="••••••••" class="w-full border border-gray-200 rounded-xl p-3 text-sm focus:border-indigo-500 outline-none transition bg-gray-50 focus:bg-white">
+                </div>
+                
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition text-sm shadow-lg shadow-indigo-100 mt-2">
+                    Войти в профиль
+                </button>
+            </form>
+
+            <div class="text-center mt-6 pt-4 border-t border-gray-100">
+                <button onclick="toggleAuthMode()" id="auth-toggle-btn" class="text-xs text-indigo-600 font-bold hover:underline">У меня ещё нет аккаунта (Регистрация)</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="cart-sidebar" class="fixed inset-0 z-50 translate-x-full transition-transform duration-300 ease-in-out">
+        <div onclick="toggleCart(false)" class="absolute inset-0 bg-black/40"></div>
+        <div class="absolute right-0 top-0 bottom-0 max-w-md w-full bg-white shadow-2xl flex flex-col">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h3 class="font-bold text-gray-800 text-lg flex items-center gap-2">Корзина</h3>
+                <button onclick="toggleCart(false)" class="text-gray-400 hover:text-gray-600 text-2xl p-1">&times;</button>
+            </div>
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-4 space-y-4">
+                <p class="text-center text-gray-400 my-8">Корзина пуста.</p>
+            </div>
+            <div class="p-4 border-t bg-gray-50 space-y-3">
+                <div class="flex justify-between items-center font-medium text-gray-600 text-sm">
+                    <span>Итого:</span>
+                    <span id="cart-total" class="text-xl font-black text-gray-900">0 сум</span>
+                </div>
+                <button onclick="checkoutOrder()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl transition">Оформить заказ</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-product" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-gray-900">Выставить новый товар</h3>
+                <button closeModal()" class="text-gray-400 hover:text-gray-600 text-xl" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="new-p-name" placeholder="Название товара" class="w-full border rounded-lg p-2 text-sm outline-none">
+                <input type="number" id="new-p-price" placeholder="Цена (сум)" class="w-full border rounded-lg p-2 text-sm outline-none">
+                <select id="new-p-cat" class="w-full border rounded-lg p-2 text-sm outline-none bg-white">
+                    <option value="одежда">Одежда</option>
+                    <option value="электроника">Электроника</option>
+                </select>
+                <button onclick="addNewProduct()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg transition">Опубликовать</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const masterProducts = [
+            // Одежда
+            { id: 1, name: "Оверсайз футболка из 100% хлопка", price: 129000, category: "одежда", seller: "Anor Atelier", img: "https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=400" },
+            { id: 2, name: "Спортивные кроссовки летние (Дышащие)", price: 245000, category: "одежда", seller: "UzShoes", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400" },
+            { id: 3, name: "Куртка бомбер демисезонная стильная", price: 420000, category: "одежда", seller: "ZaraTashkent", img: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400" },
+            { id: 4, name: "Классический худи с начесом (Унисекс)", price: 195000, category: "одежда", seller: "SamarkandWear", img: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?w=400" },
+            
+            // Электроника
+            { id: 5, name: "Беспроводные наушники с шумоподавлением B-Pro", price: 350000, category: "электроника", seller: "BroStore", img: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400" },
+            { id: 6, name: "Умная светодиодная лампа RGB Wi-Fi", price: 95000, category: "электроника", seller: "MiTashkent", img: "https://images.unsplash.com/photo-1550525255-cc1c76d936b9?w=400" },
+            { id: 7, name: "Смарт-часы 8 серии с фитнес трекером", price: 280000, category: "электроника", seller: "AppleZor", img: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?w=400" },
+            { id: 8, name: "Portable Bluetooth колонка Waterproof", price: 185000, category: "электроника", seller: "JBL_Uz", img: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400" },
+            
+            // Дом
+            { id: 9, name: "Ароматическая свеча Кокос-Ваниль", price: 65000, category: "дом", seller: "AromaHome", img: "https://images.unsplash.com/photo-1603006905003-be475563bc59?w=400" },
+            { id: 10, name: "Набор кухонных ножей из стали (6 шт)", price: 210000, category: "дом", seller: "ChiefMaster", img: "https://images.unsplash.com/photo-1593611100529-650a6db8bfa4?w=400" },
+            { id: 11, name: "Мягкий плед крупной вязки (180х200)", price: 310000, category: "дом", seller: "УютныйДом", img: "https://images.unsplash.com/photo-1580301762395-21ce84d00bc6?w=400" },
+            { id: 12, name: "Увлажнитель воздуха ультразвуковой с подсветкой", price: 145000, category: "дом", seller: "EcoAir", img: "https://images.unsplash.com/photo-1519614931363-f59a3af545e8?w=400" },
+
+            // Крафт / Еда
+            { id: 13, name: "Подарочный бокс премиум сухофруктов 1кг", price: 180000, category: "крафт", seller: "Samarkand Eco", img: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=400" },
+            { id: 14, name: "Горный натуральный мёд Чаткал 500г", price: 55000, category: "крафт", seller: "GorniyMed", img: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=400" },
+            { id: 15, name: "Натуральный зеленый чай с травами Узбекистана", price: 32000, category: "крафт", seller: "ChayXana", img: "https://images.unsplash.com/photo-1597481499750-3e6b22637e12?w=400" },
+            { id: 16, name: "Набор восточных сладостей Парварда и Нават", price: 48000, category: "крафт", seller: "SweetBazar", img: "https://images.unsplash.com/photo-1581798459219-318e76aecc7b?w=400" },
+
+            // Авто
+            { id: 17, name: "Держатель для телефона в авто с зарядкой", price: 115000, category: "авто", seller: "AutoGadget", img: "https://images.unsplash.com/photo-1586105251261-72a756497a11?w=400" },
+            { id: 18, name: "Набор премиум ароматизаторов для салона", price: 45000, category: "авто", seller: "CarFresh", img: "https://images.unsplash.com/photo-1618506469810-282bef2b30b3?w=400" },
+            { id: 19, name: "Компрессор автомобильный цифровой (Насос)", price: 290000, category: "авто", seller: "AutoPumping", img: "https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?w=400" },
+            { id: 20, name: "Органайзер из экокожи в багажник машины", price: 175000, category: "авто", seller: "BazarAuto", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=400" },
+
+            // Спорт
+            { id: 21, name: "Спортивная бутылка для воды матовая 1л", price: 38000, category: "спорт", seller: "SportLine", img: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400" },
+            { id: 22, name: "Коврик для йоги и фитнеса нескользящий", price: 125000, category: "спорт", seller: "AsanaSport", img: "https://images.unsplash.com/photo-1592432678016-e910b452f9a2?w=400" },
+            { id: 23, name: "Набор фитнес резинок тканевых (3 уровня)", price: 75000, category: "спорт", seller: "FitCurves", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=400" },
+            { id: 24, name: "Умные спортивные скакалки со счетчиком", price: 89000, category: "спорт", seller: "JumpStyle", img: "https://images.unsplash.com/photo-1541534741688-6078c6bfb5c5?w=400" }
+        ];
+
+        let filteredProducts = [...masterProducts];
+        let currentCategory = 'all';
+        let cart = [];
+        
+        // Переменная состояния сессии
+        let currentUser = null; 
+        let isSignUpMode = false;
+
+        window.onload = function() {
+            renderProducts(filteredProducts);
+        };
+
+        // Функции модалки Авторизации
+        function toggleAuthModal(open) {
+            const modal = document.getElementById('auth-modal');
+            if(open) modal.classList.remove('hidden');
+            else modal.classList.add('hidden');
+        }
+
+        function toggleAuthMode() {
+            isSignUpMode = !isSignUpMode;
+            const title = document.getElementById('auth-title');
+            const subtitle = document.getElementById('auth-subtitle');
+            const toggleBtn = document.getElementById('auth-toggle-btn');
+            
+            if(isSignUpMode) {
+                title.innerText = "Регистрация";
+                subtitle.innerText = "Создайте аккаунт на BAZAR прямо сейчас";
+                toggleBtn.innerText = "Уже есть аккаунт? Войти";
+            } else {
+                title.innerText = "Вход в систему";
+                subtitle.innerText = "Добро пожаловать обратно на BAZAR";
+                toggleBtn.innerText = "У меня ещё нет аккаунта (Регистрация)";
+            }
+        }
+
+        function handleAuth(event) {
+            event.preventDefault();
+            const usernameInput = document.getElementById('auth-username').value;
+            
+            if(!usernameInput.trim()) return;
+
+            // Запоминаем пользователя
+            currentUser = usernameInput;
+            
+            // Перерисовываем блок в шапке сайта
+            const authBlock = document.getElementById('auth-block');
+            authBlock.innerHTML = `
+                <div class="flex items-center gap-2 cursor-pointer bg-gray-100 pl-2 pr-3 py-1.5 rounded-xl hover:bg-gray-200 transition" onclick="logout()">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=${currentUser}" class="w-7 h-7 rounded-lg bg-indigo-100">
+                    <span class="text-xs font-bold text-gray-700 hidden sm:inline max-w-[80px] truncate">${currentUser}</span>
+                </div>
+            `;
+
+            toggleAuthModal(false);
+            alert(`Добро пожаловать, ${currentUser}! Вы успешно вошли на маркетплейс.`);
+        }
+
+        function logout() {
+            if(confirm("Вы хотите выйти из аккаунта?")) {
+                currentUser = null;
+                document.getElementById('auth-block').innerHTML = `
+                    <button onclick="toggleAuthModal(true)" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-regular fa-user"></i> <span>Войти</span>
+                    </button>
+                `;
+                alert("Вы вышли из профиля.");
+            }
+        }
+
+        function checkoutOrder() {
+            if(!currentUser) {
+                alert("Чтобы оформить заказ, необходимо сначала войти в свой аккаунт!");
+                toggleAuthModal(true);
+                toggleCart(false);
+                return;
+            }
+            alert(`Ура, ${currentUser}! Ваш заказ успешно оформлен и отправлен на сборку по системе FBS!`);
+            cart = [];
+            updateCartUI();
+            toggleCart(false);
+        }
+
+        // Рендер товаров
+        function renderProducts(items) {
+            const grid = document.getElementById('products-grid');
+            grid.innerHTML = '';
+            
+            if(items.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center text-gray-400 py-12">Товары не найдены</div>`;
+                return;
+            }
+
+            items.forEach(product => {
+                grid.innerHTML += `
+                    <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition border border-gray-100 group flex flex-col justify-between">
+                        <div>
+                            <div class="h-40 sm:h-48 bg-gray-100 overflow-hidden relative">
+                                <img src="${product.img}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" alt="${product.name}">
+                            </div>
+                            <div class="p-3 sm:p-4">
+                                <p class="text-[10px] text-gray-400 uppercase font-bold tracking-wider">${product.seller}</p>
+                                <h3 class="text-xs sm:text-sm font-medium text-gray-800 line-clamp-2 mt-1 h-10">${product.name}</h3>
+                            </div>
+                        </div>
+                        <div class="p-3 sm:p-4 pt-0 flex items-center justify-between mt-2">
+                            <p class="text-sm sm:text-base font-black text-gray-900">${product.price.toLocaleString()} сум</p>
+                            <button onclick="addToCart(${product.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg transition text-xs sm:text-sm">
+                                <i class="fa-solid fa-cart-plus"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('items-found').innerText = `Всего товаров: ${items.length}`;
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            const title = document.getElementById('catalog-title');
+            if(cat === 'all') {
+                title.innerText = "Рекомендации для вас";
+                filteredProducts = [...masterProducts];
+            } else {
+                title.innerText = "Категория: " + cat.toUpperCase();
+                filteredProducts = masterProducts.filter(p => p.category === cat);
+            }
+            renderProducts(filteredProducts);
+        }
+
+        function searchProducts() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            let result = masterProducts.filter(p => p.name.toLowerCase().includes(query));
+            if(currentCategory !== 'all') {
+                result = result.filter(p => p.category === currentCategory);
+            }
+            renderProducts(result);
+        }
+
+        // Корзина
+        function addToCart(id) {
+            const product = masterProducts.find(p => p.id === id);
+            const exist = cart.find(item => item.id === id);
+            if(exist) exist.quantity += 1;
+            else cart.push({ ...product, quantity: 1 });
+            updateCartUI();
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(i => i.id === id);
+            item.quantity += delta;
+            if(item.quantity <= 0) cart = cart.filter(i => i.id !== id);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items-container');
+            const countBadge = document.getElementById('cart-count');
+            const totalText = document.getElementById('cart-total');
+            container.innerHTML = '';
+            let totalItems = 0, totalPrice = 0;
+
+            if(cart.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-400 my-8">Корзина пуста.</p>`;
+                countBadge.classList.add('hidden');
+                totalText.innerText = "0 сум";
+                return;
+            }
+
+            cart.forEach(item => {
+                totalItems += item.quantity;
+                totalPrice += item.price * item.quantity;
+                container.innerHTML += `
+                    <div class="flex items-center gap-3 bg-gray-50 p-3 rounded-xl border">
+                        <img src="${item.img}" class="w-12 h-12 object-cover rounded-lg border">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-medium text-gray-800 truncate">${item.name}</h4>
+                            <p class="text-xs font-bold text-gray-900 mt-1">${item.price.toLocaleString()} сум</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <button onclick="changeQty(${item.id}, -1)" class="font-bold text-gray-500">-</button>
+                                <span class="text-xs font-bold">${item.quantity}</span>
+                                <button onclick="changeQty(${item.id}, 1)" class="font-bold text-gray-500">+</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            countBadge.classList.remove('hidden');
+            countBadge.innerText = totalItems;
+            totalText.innerText = totalPrice.toLocaleString() + " сум";
+        }
+
+        function toggleCart(open) {
+            const sidebar = document.getElementById('cart-sidebar');
+            if(open) sidebar.classList.remove('translate-x-full');
+            else sidebar.classList.add('translate-x-full');
+        }
+
+        function switchScreen(screen) {
+            const shop = document.getElementById('screen-shop');
+            const seller = document.getElementById('screen-seller');
+            const btnShop = document.getElementById('btn-shop');
+            const btnSeller = document.getElementById('btn-seller');
+
+            if(screen === 'shop') {
+                shop.classList.remove('hidden'); shop.classList.add('block');
+                seller.classList.remove('block'); seller.classList.add('hidden');
+                btnShop.className = "text-indigo-600 font-bold text-sm px-2 py-1 border-b-2 border-indigo-600";
+                btnSeller.className = "text-gray-500 hover:text-indigo-600 text-sm font-medium px-2 py-1";
+            } else {
+                seller.classList.remove('hidden'); seller.classList.add('block');
+                shop.classList.remove('block'); shop.classList.add('hidden');
+                btnSeller.className = "text-indigo-600 font-bold text-sm px-2 py-1 border-b-2 border-indigo-600";
+                btnShop.className = "text-gray-500 hover:text-indigo-600 text-sm font-medium px-2 py-1";
+            }
+        }
+
+        function openModal() { document.getElementById('modal-product').classList.remove('hidden'); }
+        function closeModal() { document.getElementById('modal-product').classList.add('hidden'); }
+        
+        function addNewProduct() {
+            const name = document.getElementById('new-p-name').value;
+            const price = parseInt(document.getElementById('new-p-price').value);
+            const category = document.getElementById('new-p-cat').value;
+            
+            if(!name || !price) { alert("Заполните поля!"); return; }
+
+            const newProd = {
+                id: masterProducts.length + 1,
+                name: name,
+                price: price,
+                category: category,
+                seller: "ИП Иванов (Вы)",
+                img: "https://images.unsplash.com/photo-1511556532299-8f662fc26c06?w=400"
+            };
+
+            masterProducts.unshift(newProd);
+            filterCategory('all');
+            closeModal();
+            switchScreen('shop');
+        }
+    </script>
+</body>
+</html>
